@@ -1,0 +1,6 @@
+[project]
+name = "flowstack"
+clarity_version = 2
+
+[[project.contracts]]
+path = "contracts/Flowstack-pool.clar"
