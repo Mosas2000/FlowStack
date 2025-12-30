@@ -4,3 +4,4 @@ clarity_version = 2
 
 [[project.contracts]]
 path = "contracts/Flowstack-pool.clar"
+clarity_version = 2

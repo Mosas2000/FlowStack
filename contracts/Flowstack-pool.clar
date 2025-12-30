@@ -1,3 +1,5 @@
+;; clarity-version: 2
+
 (define-constant contract-owner tx-sender)
 (define-constant err-owner-only (err u100))
 (define-constant err-not-authorized (err u101))
@@ -66,19 +68,19 @@
     (sender tx-sender)
     (current-total (var-get total-shares))
     (current-reserve (var-get stx-reserve))
-    (shares-to-mint uint u0)
+    (shares-to-mint
+      (if (is-eq current-total u0)
+        (begin
+          (asserts! (>= amount min-liquidity) err-invalid-amount)
+          amount
+        )
+        (/ (* amount current-total) current-reserve)
+      )
+    )
   )
     (asserts! (> amount u0) err-zero-amount)
     
-    (if (is-eq current-total u0)
-      (begin
-        (asserts! (>= amount min-liquidity) err-invalid-amount)
-        (set! shares-to-mint amount)
-      )
-      (set! shares-to-mint (/ (* amount current-total) current-reserve))
-    )
-    
-    (try! (stx-transfer? amount sender (as-contract tx-sender)))
+    (try! (stx-transfer? amount tx-sender (as-contract tx-sender)))
     
     (var-set stx-reserve (+ current-reserve amount))
     (var-set total-shares (+ current-total shares-to-mint))
@@ -100,13 +102,11 @@
     (user-owned-shares (get-user-shares sender))
     (current-total (var-get total-shares))
     (current-reserve (var-get stx-reserve))
-    (amount-to-return uint u0)
+    (amount-to-return (/ (* shares current-reserve) current-total))
   )
     (asserts! (> shares u0) err-zero-amount)
     (asserts! (>= user-owned-shares shares) err-insufficient-balance)
     (asserts! (> current-total u0) err-insufficient-liquidity)
-    
-    (set! amount-to-return (/ (* shares current-reserve) current-total))
     (asserts! (> amount-to-return u0) err-invalid-amount)
     
     (map-set user-shares sender (- user-owned-shares shares))
@@ -137,7 +137,7 @@
     (asserts! (> reserve u0) err-insufficient-liquidity)
     (asserts! (>= amount-out min-amount-out) err-slippage-exceeded)
     
-    (try! (stx-transfer? amount-in sender (as-contract tx-sender)))
+    (try! (stx-transfer? amount-in tx-sender (as-contract tx-sender)))
     
     (var-set stx-reserve (+ reserve fee))
     (var-set protocol-fees-collected (+ (var-get protocol-fees-collected) fee))
@@ -166,4 +166,5 @@
     (ok fees)
   )
 )
+
 
