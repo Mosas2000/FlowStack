@@ -44,7 +44,6 @@ describe('remove-liquidity', () => {
       'remaining-shares': Cl.uint(0)
     }));
     
-    // Verify user gets STX back (shares go to zero)
     const userSharesAfter = simnet.callReadOnlyFn(
       'Flowstack-pool',
       'get-user-shares',
